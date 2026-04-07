@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FuelPOS - Fast Billing</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-container">
+      <div class="card login-box">
+        <div class="sidebar-brand" style="justify-content: center; border-bottom: none;">
+          <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22v-8c0-1.5.5-2.5 1.5-3.5a5.5 5.5 0 0 1 7.5 0c1 1 1.5 2 1.5 3.5v8"/><path d="M12 22H3"/><path d="M3 2v4"/><path d="M9 2v4"/><path d="M6 2v4"/><path d="M19 14h-3"/><path d="M21 14h-2"/><rect x="16" y="14" width="4" height="8" rx="1"/></svg>
+          <h2>FuelPOS Login</h2>
+        </div>
+        <form id="login-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="login-username" placeholder="admin" style="height: 100%;">
+            </div>
+            <div class="form-group">
+              <label>Password / Pin</label>
+              <input type="password" id="login-password" placeholder="123" style="height: 100%;">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-large">Login</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="app" class="app-layout" style="display: none;">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22v-8c0-1.5.5-2.5 1.5-3.5a5.5 5.5 0 0 1 7.5 0c1 1 1.5 2 1.5 3.5v8"/><path d="M12 22H3"/><path d="M3 2v4"/><path d="M9 2v4"/><path d="M6 2v4"/><path d="M19 14h-3"/><path d="M21 14h-2"/><rect x="16" y="14" width="4" height="8" rx="1"/></svg>
+          <h2>FuelPOS</h2>
+        </div>
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-item active" data-target="pos-view">
+            <span class="nav-icon">🛒</span> POS Billing
+          </a>
+          <a href="#" class="nav-item admin-only" data-target="inventory-view">
+            <span class="nav-icon">⛽</span> Inventory
+          </a>
+          <a href="#" class="nav-item" data-target="customer-view">
+            <span class="nav-icon">👥</span> Customers
+          </a>
+          <a href="#" class="nav-item" data-target="settings-view">
+            <span class="nav-icon">⚙️</span> Settings
+          </a>
+          <a href="#" id="btn-logout" class="nav-item" style="margin-top: auto; color: #f87171;">
+            <span class="nav-icon">🚪</span> Logout
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- POS View -->
+        <section id="pos-view" class="view active-view">
+          <header class="view-header">
+            <h1>Point of Sale</h1>
+            <div id="company-header-display" class="company-mini-display"></div>
+          </header>
+          <div class="pos-layout">
+            <div class="pos-panel">
+              <form id="billing-form" class="card">
+                <h3>New Sale</h3>
+                <div class="form-group">
+                  <label>Fuel Type</label>
+                  <select id="fuel-type" required>
+                    <option value="" disabled selected>Select Fuel</option>
+                  </select>
+                </div>
+                
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Pump Number</label>
+                    <select id="bill-pump">
+                      <option value="">Select Pump</option>
+                      <option value="1">Pump 1</option>
+                      <option value="2">Pump 2</option>
+                      <option value="3">Pump 3</option>
+                      <option value="4">Pump 4</option>
+                      <option value="5">Pump 5</option>
+                      <option value="6">Pump 6</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Nozzle Number</label>
+                    <input type="number" id="bill-nozzle" min="1" max="99" placeholder="e.g. 1">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Amount Type</label>
+                    <div class="toggle-group">
+                      <input type="radio" id="mode-amount" name="entry-mode" value="amount" checked>
+                      <label for="mode-amount">Amount (₹)</label>
+                      <input type="radio" id="mode-volume" name="entry-mode" value="volume">
+                      <label for="mode-volume">Qty (L/Kg)</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label id="entry-value-label">Amount (₹)</label>
+                  <input type="number" id="entry-value" step="0.01" min="0" required placeholder="0.00">
+                </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Customer (Optional)</label>
+                      <input type="text" id="bill-customer" placeholder="e.g. John Doe">
+                    </div>
+                  <div class="form-group">
+                    <label>Vehicle No (Optional)</label>
+                    <input type="text" id="bill-vehicle" placeholder="e.g. MH-12-AB-1234" style="text-transform: uppercase;">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group admin-only" id="backdate-container">
+                    <label>Custom Date (Backdate) [Admins Only]</label>
+                    <input type="datetime-local" id="bill-custom-date">
+                  </div>
+                </div>
+                
+                <div class="bill-summary">
+                  <div class="summary-row"><span class="label">Rate:</span> <span class="val" id="summary-rate">₹0.00/L</span></div>
+                  <div class="summary-row"><span class="label">Volume:</span> <span class="val" id="summary-volume">0.00 L</span></div>
+                  <div class="summary-row total"><span class="label">Total Amount:</span> <span class="val" id="summary-total">₹0.00</span></div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary btn-large" id="btn-generate-bill">Generate & Print Bill</button>
+                </div>
+              </form>
+            </div>
+            <div class="pos-history">
+              <div class="card">
+                <h3>Recent Bills</h3>
+                <div class="table-container">
+                  <table id="recent-bills-table">
+                    <thead>
+                      <tr>
+                        <th>Bill No.</th>
+                        <th>Time</th>
+                        <th>Fuel</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="recent-bills-body">
+                      <!-- Populated by JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inventory View -->
+        <section id="inventory-view" class="view">
+          <header class="view-header">
+            <h1>Inventory Management</h1>
+            <button id="btn-toggle-add-product" class="btn btn-secondary">Add New Product</button>
+          </header>
+          
+          <div id="add-product-panel" class="card" style="display: none; margin-bottom: 1.5rem;">
+            <h3>Add New Fuel / Product</h3>
+            <form id="add-product-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Product Name</label>
+                  <input type="text" id="new-prod-name" required placeholder="E.g. CNG">
+                </div>
+                <div class="form-group">
+                  <label>Type Category</label>
+                  <select id="new-prod-type">
+                    <option value="petrol">Petrol</option>
+                    <option value="diesel">Diesel</option>
+                    <option value="premium">Premium</option>
+                    <option value="cng">CNG</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                 <div class="form-group">
+                  <label>Unit</label>
+                  <select id="new-prod-unit">
+                    <option value="L">Liters (L)</option>
+                    <option value="Kg">Kilograms (Kg)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Price per Unit (₹)</label>
+                  <input type="number" id="new-prod-price" step="0.01" min="0" required placeholder="0.00">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Total Capacity</label>
+                  <input type="number" id="new-prod-capacity" required placeholder="10000">
+                </div>
+                <div class="form-group">
+                  <label>Current Stock</label>
+                  <input type="number" id="new-prod-current" required placeholder="5000">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Product</button>
+            </form>
+          </div>
+
+          <div class="inventory-grid" id="inventory-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Customer View -->
+        <section id="customer-view" class="view">
+          <header class="view-header">
+            <h1>Customer Management</h1>
+            <button id="btn-add-customer" class="btn btn-secondary">Add New Customer</button>
+          </header>
+          <div class="card">
+             <div class="table-container">
+                <table id="customers-table">
+                  <thead>
+                    <tr>
+                      <th>Name / Company</th>
+                      <th>Contact</th>
+                      <th>Vehicle No.</th>
+                      <th>Total Purchase</th>
+                    </tr>
+                  </thead>
+                  <tbody id="customers-body">
+                    <!-- Populated by JS -->
+                  </tbody>
+                </table>
+             </div>
+          </div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="settings-view" class="view">
+          <header class="view-header">
+            <h1>Settings & Preferences</h1>
+          </header>
+          <div class="settings-layout">
+            <div class="card company-settings admin-only">
+              <h3>Company Profile</h3>
+              <form id="company-form">
+                <div class="form-group">
+                  <label>Company Name</label>
+                  <input type="text" id="company-name" required placeholder="E.g. FastTrack Fuels">
+                </div>
+                <div class="form-group">
+                  <label>Address Info</label>
+                  <textarea id="company-address" rows="3" placeholder="Address, City, Pincode"></textarea>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>GST No / Tax ID</label>
+                    <input type="text" id="company-gst">
+                  </div>
+                  <div class="form-group">
+                    <label>License No.</label>
+                    <input type="text" id="company-license">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="company-phone">
+                  </div>
+                  <div class="form-group">
+                    <label>Receipt Footer Note</label>
+                    <input type="text" id="company-footer" placeholder="e.g. Thank you for visiting!">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>App Security PIN (Quick Login)</label>
+                    <input type="password" id="company-app-pin" placeholder="e.g. 1234">
+                  </div>
+                  <div class="form-group">
+                    <label>Company Logo (For Receipts)</label>
+                    <input type="file" id="company-logo" accept="image/*">
+                    <div id="logo-preview-container" class="logo-preview"></div>
+                    <button id="btn-remove-logo" type="button" class="btn btn-outline" style="display: none; padding: 0.2rem 0.5rem; font-size: 12px; color: #f87171; border-color: #f87171; margin-top: 5px;">Remove Logo</button>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Company Info</button>
+              </form>
+            </div>
+
+            <div class="card printer-settings">
+              <h3>Printer Setup</h3>
+              <div class="form-row" style="margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label>Receipt Font Family</label>
+                  <select id="setting-font-family">
+                    <option value="'Inter', monospace">Modern (Default)</option>
+                    <option value="monospace">Thermal Monospace</option>
+                    <option value="'Courier New', Courier, monospace">Courier Classic</option>
+                    <option value="sans-serif">Standard Sans-Serif</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Receipt Font Size</label>
+                  <select id="setting-font-size">
+                    <option value="13px">13px (Default)</option>
+                    <option value="11px">11px (Small)</option>
+                    <option value="15px">15px (Large)</option>
+                    <option value="18px">18px (Extra Large)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row" style="margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label>Margin Top (mm)</label>
+                  <input type="number" id="setting-margin-top" min="0" max="100" placeholder="0">
+                </div>
+                <div class="form-group">
+                  <label>Margin Bottom (mm)</label>
+                  <input type="number" id="setting-margin-bottom" min="0" max="100" placeholder="0">
+                </div>
+              </div>
+              <div class="form-row" style="margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label>Margin Left (mm)</label>
+                  <input type="number" id="setting-margin-left" min="0" max="100" placeholder="0">
+                </div>
+                <div class="form-group">
+                  <label>Margin Right (mm)</label>
+                  <input type="number" id="setting-margin-right" min="0" max="100" placeholder="0">
+                </div>
+              </div>
+              <div class="form-row" style="margin-bottom: 1rem;">
+                <div class="form-group">
+                  <label>Paper Width (mm)</label>
+                  <select id="setting-paper-width">
+                    <option value="80">80mm (Standard/A4)</option>
+                    <option value="58">58mm (Small Thermal)</option>
+                    <option value="72">72mm</option>
+                  </select>
+                </div>
+                <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem;">
+                  <input type="checkbox" id="setting-print-logo" style="width: 20px; height: 20px; cursor: pointer;">
+                  <label for="setting-print-logo" style="margin-bottom: 0px; font-weight: normal; cursor: pointer;">Print Company Logo</label>
+                </div>
+              </div>
+              
+              <button id="btn-save-printer-settings" class="btn btn-primary" style="margin-bottom: 2rem;">Save Printer Options</button>
+              
+              <div class="printer-options">
+                <div class="printer-card">
+                  <h4>Standard Printer</h4>
+                  <p>Uses standard browser print dialogue. Good for A4 or Wi-Fi connected generic printers.</p>
+                  <button class="btn btn-outline" id="btn-test-standard-print">Test Print</button>
+                </div>
+                <div class="printer-card">
+                  <h4>Bluetooth Thermal Printer</h4>
+                  <p>Direct ESC/POS commands over Web Bluetooth API. Supported on Chrome/Edge.</p>
+                  <button class="btn btn-secondary" id="btn-pair-bluetooth">Pair & Connect Bluetooth</button>
+                  <span id="bt-status" class="status-badge status-offline">Not Connected</span>
+                </div>
+                <div class="printer-card">
+                  <h4>USB Thermal Printer</h4>
+                  <p>Direct ESC/POS commands over Web USB API.</p>
+                  <button class="btn btn-secondary" id="btn-pair-usb">Pair & Connect USB</button>
+                  <span id="usb-status" class="status-badge status-offline">Not Connected</span>
+                </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin specific configuration options broken out of Printer settings tree -->
+            <div class="card admin-only">
+              <h3>Data Backup & Restore</h3>
+              <div class="printer-options">
+                 <div class="printer-card">
+                    <h4>Auto-Save & Backup</h4>
+                    <p>Your data is auto-saved continuously securely in your browser. Download a backup file below.</p>
+                    <button class="btn btn-primary" id="btn-backup-data">Download Backup</button>
+                    <div style="margin-top: 1rem;">
+                      <label>Restore from Backup file:</label>
+                      <input type="file" id="file-restore-data" accept=".json">
+                    </div>
+                 </div>
+              </div>
+            </div>
+
+            <div class="card admin-only">
+              <h3>User Management</h3>
+              <div class="printer-options">
+                 <div class="printer-card">
+                    <h4>Add User Account</h4>
+                    <form id="add-user-form">
+                      <div class="form-row">
+                         <div class="form-group">
+                           <label>Username</label>
+                           <input type="text" id="new-username" required placeholder="Bob">
+                         </div>
+                         <div class="form-group">
+                           <label>Password / PIN</label>
+                           <input type="password" id="new-password" required placeholder="PIN">
+                         </div>
+                      </div>
+                      <div class="form-row">
+                         <div class="form-group">
+                           <select id="new-user-role">
+                              <option value="cashier">Cashier (POS Only)</option>
+                              <option value="admin">Administrator</option>
+                           </select>
+                         </div>
+                         <div class="form-group">
+                           <button type="submit" class="btn btn-secondary">Create User</button>
+                         </div>
+                      </div>
+                    </form>
+                 </div>
+                 <div class="table-container">
+                    <table id="users-table">
+                      <thead>
+                        <tr><th>Username</th><th>Role</th><th>Action</th></tr>
+                      </thead>
+                      <tbody id="users-body"></tbody>
+                    </table>
+                     </table>
+                  </div>
+               </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Bill Review Modal -->
+    <div id="bill-modal" class="modal">
+      <div class="modal-content" style="max-width: 500px;">
+        <span class="close-modal" id="close-bill-modal">&times;</span>
+        <div id="modal-bill-details" style="display: flex; justify-content: center; padding: 1rem;">
+        </div>
+        <div style="text-align: center; margin-top: 1rem; display: flex; gap: 1rem; justify-content: center;">
+            <button class="btn btn-primary" id="modal-btn-print">🖨️ Print</button>
+            <button class="btn btn-secondary" id="modal-btn-share">🔗 Share</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden Print Area for standard window.print -->
+    <div id="print-area" class="print-only"></div>
+
+    <script type="module" src="/main.js"></script>
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js')
+            .then(reg => console.log('PWA Service Worker Registered', reg))
+            .catch(err => console.error('PWA Registration Failed', err));
+        });
+      }
+    </script>
+  </body>
+</html>
